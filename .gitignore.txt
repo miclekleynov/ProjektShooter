@@ -1,0 +1,97 @@
+########################################
+# Unreal Engine
+########################################
+
+# Binaries & intermediates
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+
+# Unreal Build Tool
+*.sln
+*.xcodeproj
+*.xcworkspace
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+
+# Unreal generated files
+*.opensdf
+*.sdf
+*.suo
+*.log
+*.tmp
+
+########################################
+# Rider / JetBrains
+########################################
+
+.idea/
+*.sln.iml
+*.iws
+*.ipr
+
+# Rider cache
+.rider/
+.idea/.idea.*
+
+########################################
+# OS specific
+########################################
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Mac
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Linux
+*~
+
+########################################
+# Compiled files
+########################################
+
+*.dll
+*.exe
+*.pdb
+*.obj
+*.lib
+*.a
+*.so
+*.dylib
+
+########################################
+# Unreal Engine plugins (generated)
+########################################
+
+Plugins/*/Binaries/
+Plugins/*/Intermediate/
+
+########################################
+# Crash reports
+########################################
+
+crashinfo-*
+*.dmp
+
+########################################
+# Packaging / Builds
+########################################
+
+Build/
+StagedBuilds/
+
+########################################
+# Optional: Exclude auto-generated config
+# (ОСТАВЬ закомментированным, если не уверен)
+########################################
+
+# Config/DefaultEditor.ini
+# Config/DefaultEngine.ini
+# Config/DefaultGame.ini
