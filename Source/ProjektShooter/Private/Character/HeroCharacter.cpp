@@ -15,6 +15,15 @@
 AHeroCharacter::AHeroCharacter()
 {
 	PrimaryActorTick.bCanEverTick = true;
+	bUseControllerRotationYaw = false;
+	bUseControllerRotationPitch = false;
+	bUseControllerRotationRoll = false;
+
+	if (UCharacterMovementComponent* MovementComponent = GetCharacterMovement())
+	{
+		MovementComponent->NavAgentProps.bCanCrouch = true;
+		MovementComponent->bOrientRotationToMovement = false;
+	}
 
 	YawPivot = CreateDefaultSubobject<USceneComponent>(TEXT("YawPivot"));
 	YawPivot->SetupAttachment(GetCapsuleComponent());
@@ -47,11 +56,6 @@ void AHeroCharacter::BeginPlay()
 	JumpMaxHoldTime = JumpDuration;
 	JumpMaxCount = JumpCounts;
 
-	if (UCharacterMovementComponent* MovementComponent = GetCharacterMovement())
-	{
-		MovementComponent->NavAgentProps.bCanCrouch = true;
-	}
-
 	AttachWeaponToArmsSocket();
 	CalibrateArmsToCameraByHeadSocket();
 }
@@ -59,6 +63,11 @@ void AHeroCharacter::BeginPlay()
 void AHeroCharacter::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	FRotator Rotation = GetControlRotation();
+	const float RelYaw = FRotator::NormalizeAxis(Rotation.Yaw - GetActorRotation().Yaw);
+
+	YawPivot->SetRelativeRotation(FRotator(0.f, RelYaw, 0.f));
+	PitchPivot->SetRelativeRotation(FRotator(Rotation.Pitch, 0, 0));
 }
 
 void AHeroCharacter::SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent)
@@ -100,11 +109,18 @@ void AHeroCharacter::CalibrateArmsToCameraByHeadSocket()
 		return;
 	}
 	
-	const FTransform HeadInArms = CharacterArms->GetSocketTransform(HeadSocketName, RTS_Component);
-	const FVector HeadLocalLocation = HeadInArms.GetLocation();
+	const FVector CameraTargetInPivotSpace = Camera->GetRelativeLocation();
+	
+	const FVector HeadLocalInArms = CharacterArms
+		->GetSocketTransform(HeadSocketName, RTS_Component)
+		.GetLocation();
+	
+	const FRotator ArmsRelRot = CharacterArms->GetRelativeRotation();
+	const FVector HeadInPivotSpace = ArmsRelRot.RotateVector(HeadLocalInArms);
 
-	CharacterArms->AddLocalOffset(-HeadLocalLocation);
-	Camera->SetRelativeLocation(FVector::ZeroVector);
+	const FVector NewArmsRelLoc = CameraTargetInPivotSpace - HeadInPivotSpace;
+
+	CharacterArms->SetRelativeLocation(NewArmsRelLoc);
 }
 
 void AHeroCharacter::AttachWeaponToArmsSocket()
