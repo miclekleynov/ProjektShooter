@@ -10,7 +10,7 @@ public class ProjektShooter : ModuleRules
 	
 		PublicDependencyModuleNames.AddRange(new string[] 
 			{ "Core", "CoreUObject", "Engine", "InputCore", 
-				"EnhancedInput", "GameplayTags"});
+				"EnhancedInput", "GameplayTags", "GameplayTasks"});
 
 		PrivateDependencyModuleNames.AddRange(new string[] {  });
 

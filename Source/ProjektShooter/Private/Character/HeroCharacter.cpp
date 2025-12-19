@@ -22,6 +22,7 @@ AHeroCharacter::AHeroCharacter()
 	if (UCharacterMovementComponent* MovementComponent = GetCharacterMovement())
 	{
 		MovementComponent->NavAgentProps.bCanCrouch = true;
+		MovementComponent->NavAgentProps.bCanJump = true;
 		MovementComponent->bOrientRotationToMovement = false;
 	}
 
@@ -48,11 +49,13 @@ AHeroCharacter::AHeroCharacter()
 	Weapon->SetOnlyOwnerSee(true);
 	Weapon->bCastDynamicShadow = false;
 	Weapon->CastShadow = false;
+	
 }
 
 void AHeroCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+
 	JumpMaxHoldTime = JumpDuration;
 	JumpMaxCount = JumpCounts;
 
@@ -95,6 +98,15 @@ void AHeroCharacter::SetupPlayerInputComponent(class UInputComponent* PlayerInpu
 		this, &ThisClass::Input_JumpTriggered);
 	ALInputComponent->BindInputAction(InputConfig, PSGameplayTags::InputTag_Jump, ETriggerEvent::Completed,
 		this, &ThisClass::Input_JumpCompleted);
+	ALInputComponent->BindInputAction(InputConfig, PSGameplayTags::InputTag_Aim, ETriggerEvent::Triggered,
+		this, &ThisClass::Input_AimTriggered);
+	ALInputComponent->BindInputAction(InputConfig, PSGameplayTags::InputTag_Aim, ETriggerEvent::Completed,
+		this, &ThisClass::Input_AimCompleted);
+}
+
+void AHeroCharacter::PossessedBy(AController* NewController)
+{
+	Super::PossessedBy(NewController);
 }
 
 void AHeroCharacter::CalibrateArmsToCameraByHeadSocket()
@@ -175,7 +187,8 @@ void AHeroCharacter::Input_RunTriggered(const FInputActionValue& InputActionValu
 {
 	 if (UCharacterMovementComponent* MovementComponent = GetCharacterMovement())
 	 {
-		 MovementComponent->MaxWalkSpeed = RunSpeed;
+	 	bIsRunning = true;
+	 	MovementComponent->MaxWalkSpeed = RunSpeed;
 	 }
 }
 
@@ -183,6 +196,7 @@ void AHeroCharacter::Input_RunCompleted(const FInputActionValue& InputActionValu
 {
 	if (UCharacterMovementComponent* MovementComponent = GetCharacterMovement())
 	{
+		bIsRunning = false;
 		MovementComponent->MaxWalkSpeed = WalkSpeed;
 	}
 }
@@ -195,4 +209,14 @@ void AHeroCharacter::Input_JumpTriggered(const FInputActionValue& InputActionVal
 void AHeroCharacter::Input_JumpCompleted(const FInputActionValue& InputActionValue)
 {
 	StopJumping();
+}
+
+void AHeroCharacter::Input_AimTriggered(const FInputActionValue& InputActionValue)
+{
+	bIsAiming = true;
+}
+
+void AHeroCharacter::Input_AimCompleted(const FInputActionValue& InputActionValue)
+{
+	bIsAiming = false;
 }
