@@ -29,32 +29,35 @@ public:
 
 	FORCEINLINE bool GetIsRunning() const {return bIsRunning;}
 	FORCEINLINE bool GetIsAiming() const {return bIsAiming;}
-	
-protected:
-	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+
+	USkeletalMeshComponent* GetArmsMesh() const {return ArmsMesh.Get();}
 
 	//~ Begin APawn Interface.
 	virtual void PossessedBy(AController* NewController) override;
 	//~ End APawn Interface.
 	
+protected:
+	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+
+	//~ Begin ABaseCharacter Interface.
+	virtual USkeletalMeshComponent* GetMeshToAttachWeapon() const override;
+	//~ End ABaseCharacter Interface.
+	
 private:
 
 #pragma region Components
 	
-	UPROPERTY(VisibleDefaultsOnly, Category="Components", meta=(AllowPrivateAccess="true"))
+	UPROPERTY(EditDefaultsOnly, Category="Components", meta=(AllowPrivateAccess="true"))
 	TObjectPtr<USceneComponent> YawPivot;
 	
-	UPROPERTY(VisibleDefaultsOnly, Category="Components", meta=(AllowPrivateAccess="true"))
+	UPROPERTY(EditDefaultsOnly, Category="Components", meta=(AllowPrivateAccess="true"))
 	TObjectPtr<USceneComponent> PitchPivot;
 
-	UPROPERTY(VisibleDefaultsOnly, Category="Components", meta=(AllowPrivateAccess="true"))
+	UPROPERTY(EditDefaultsOnly, Category="Components", meta=(AllowPrivateAccess="true"))
 	TObjectPtr<UCameraComponent> Camera;
 	
-	UPROPERTY(VisibleDefaultsOnly, Category="Components", meta=(AllowPrivateAccess="true"))
-	TObjectPtr<USkeletalMeshComponent> CharacterArms;
-
-	UPROPERTY(VisibleDefaultsOnly, Category="Components", meta=(AllowPrivateAccess="true"))
-	TObjectPtr<USkeletalMeshComponent> Weapon;
+	UPROPERTY(EditDefaultsOnly, Category="Components", meta=(AllowPrivateAccess="true"))
+	TObjectPtr<USkeletalMeshComponent> ArmsMesh;
 	
 #pragma endregion Components
 
@@ -62,11 +65,7 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category="FPS|Setup", meta=(AllowPrivateAccess="true"))
 	FName HeadSocketName = TEXT("head");
 
-	UPROPERTY(EditDefaultsOnly, Category="FPS|Setup", meta=(AllowPrivateAccess="true"))
-	FName WeaponSocketName = TEXT("ik_hand_gun");
-
 	void CalibrateArmsToCameraByHeadSocket();
-	void AttachWeaponToArmsSocket();
 	
 #pragma endregion FPS
 	

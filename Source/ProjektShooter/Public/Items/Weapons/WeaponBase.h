@@ -15,18 +15,13 @@ public:
 	// Sets default values for this actor's properties
 	AWeaponBase();
 
-protected:
-	// Called when the game starts or when spawned
-	virtual void BeginPlay() override;
-
-public:	
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
-
 	FName GetWeaponSocketName() const {return WeaponSocketName;}
 
-private:
-	UPROPERTY(EditDefaultsOnly, Category="FPS|Setup", meta=(AllowPrivateAccess="true"))
-	FName WeaponSocketName = TEXT("ik_hand_gun");
+protected:
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Setup")
+	FName WeaponSocketName;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Weapons")
+	USkeletalMeshComponent* WeaponMesh;
 
 };

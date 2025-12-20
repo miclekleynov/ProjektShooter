@@ -8,6 +8,7 @@
 #include "BaseCharacter.generated.h"
 
 
+class UDataAsset_OnStartUpDataBase;
 class UPSAbilitySystemComponent;
 class UPSAttributeSet;
 
@@ -26,6 +27,7 @@ public:
 	
 	FORCEINLINE UPSAttributeSet* GetAttributeSet() const { return AttributeSet; }
 	FORCEINLINE UPSAbilitySystemComponent* GetPSAbilitySystemComponent() const { return AbilitySystemComponent; }
+	virtual USkeletalMeshComponent* GetMeshToAttachWeapon() const;
 
 protected:
 	//~ Begin APawn Interface.
@@ -37,6 +39,9 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "AbilitySystem")
 	UPSAbilitySystemComponent* AbilitySystemComponent;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "StartUpData|Setup", meta = (AllowPrivateAccess = "true"))
+	TSoftObjectPtr<UDataAsset_OnStartUpDataBase> CharacterOnStartUpData;
 
 
 };

@@ -11,6 +11,7 @@
 #include "PSGameplayTags.h"
 #include "Components/SceneComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "DataAssets/StartUpData/DataAsset_OnStartUpDataBase.h"
 
 AHeroCharacter::AHeroCharacter()
 {
@@ -34,21 +35,21 @@ AHeroCharacter::AHeroCharacter()
 	
 	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
 	Camera->SetupAttachment(PitchPivot);
-	Camera->bUsePawnControlRotation = false; 
+	Camera->bUsePawnControlRotation = false;
 
-	CharacterArms = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("CharacterArms"));
-	CharacterArms->SetupAttachment(PitchPivot);
-	CharacterArms->SetOnlyOwnerSee(true);
-	CharacterArms->bCastDynamicShadow = false;
-	CharacterArms->CastShadow = false;
-	CharacterArms->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones; // ЧТО ЭТО?
-	CharacterArms->AddLocalRotation(FRotator(0, -90.0f, 0));
+	ArmsMesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("ArmsMesh"));
+	ArmsMesh->SetupAttachment(PitchPivot);
+	ArmsMesh->SetOnlyOwnerSee(true);
+	ArmsMesh->bCastDynamicShadow = false;
+	ArmsMesh->CastShadow = false;
+	ArmsMesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones; // ЧТО ЭТО?
+	ArmsMesh->AddLocalRotation(FRotator(0, -90.0f, 0));
 
-	Weapon = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Weapon"));
-	Weapon->SetupAttachment(CharacterArms);
-	Weapon->SetOnlyOwnerSee(true);
-	Weapon->bCastDynamicShadow = false;
-	Weapon->CastShadow = false;
+	// Weapon = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Weapon"));
+	// Weapon->SetupAttachment(ArmsMesh);
+	// Weapon->SetOnlyOwnerSee(true);
+	// Weapon->bCastDynamicShadow = false;
+	// Weapon->CastShadow = false;
 	
 }
 
@@ -59,7 +60,7 @@ void AHeroCharacter::BeginPlay()
 	JumpMaxHoldTime = JumpDuration;
 	JumpMaxCount = JumpCounts;
 
-	AttachWeaponToArmsSocket();
+	//AttachWeaponToArmsSocket();
 	CalibrateArmsToCameraByHeadSocket();
 }
 
@@ -104,52 +105,47 @@ void AHeroCharacter::SetupPlayerInputComponent(class UInputComponent* PlayerInpu
 		this, &ThisClass::Input_AimCompleted);
 }
 
+USkeletalMeshComponent* AHeroCharacter::GetMeshToAttachWeapon() const
+{
+	return GetArmsMesh();
+}
+
 void AHeroCharacter::PossessedBy(AController* NewController)
 {
 	Super::PossessedBy(NewController);
+	if (!CharacterOnStartUpData.IsNull())
+	{
+		if (UDataAsset_OnStartUpDataBase* LoadedOnStartUpData = CharacterOnStartUpData.LoadSynchronous())
+		{
+			LoadedOnStartUpData->GiveToAbilitySystemComponent(AbilitySystemComponent);
+		}
+	}
 }
 
 void AHeroCharacter::CalibrateArmsToCameraByHeadSocket()
 {
-	if (!CharacterArms || !Camera)
+	if (!ArmsMesh || !Camera)
 	{
 		return;
 	}
 
-	if (HeadSocketName.IsNone() || !CharacterArms->DoesSocketExist(HeadSocketName))
+	if (HeadSocketName.IsNone() || !ArmsMesh->DoesSocketExist(HeadSocketName))
 	{
 		return;
 	}
 	
 	const FVector CameraTargetInPivotSpace = Camera->GetRelativeLocation();
 	
-	const FVector HeadLocalInArms = CharacterArms
+	const FVector HeadLocalInArms = ArmsMesh
 		->GetSocketTransform(HeadSocketName, RTS_Component)
 		.GetLocation();
 	
-	const FRotator ArmsRelRot = CharacterArms->GetRelativeRotation();
+	const FRotator ArmsRelRot = ArmsMesh->GetRelativeRotation();
 	const FVector HeadInPivotSpace = ArmsRelRot.RotateVector(HeadLocalInArms);
 
 	const FVector NewArmsRelLoc = CameraTargetInPivotSpace - HeadInPivotSpace;
 
-	CharacterArms->SetRelativeLocation(NewArmsRelLoc);
-}
-
-void AHeroCharacter::AttachWeaponToArmsSocket()
-{
-	if (!Weapon || !CharacterArms)
-	{
-		return;
-	}
-
-	if (!WeaponSocketName.IsNone() && CharacterArms->DoesSocketExist(WeaponSocketName))
-	{
-		Weapon->AttachToComponent(
-		CharacterArms,
-		FAttachmentTransformRules::SnapToTargetNotIncludingScale,
-		WeaponSocketName
-		);
-	}
+	ArmsMesh->SetRelativeLocation(NewArmsRelLoc);
 }
 
 void AHeroCharacter::Input_Move(const FInputActionValue& InputActionValue)

@@ -4,6 +4,7 @@
 #include "Character/BaseCharacter.h"
 #include "AbilitySystem/PSAbilitySystemComponent.h"
 #include "AbilitySystem/PSAttributeSet.h"
+#include "DataAssets/StartUpData/DataAsset_OnStartUpDataBase.h"
 
 // Sets default values
 ABaseCharacter::ABaseCharacter()
@@ -21,6 +22,11 @@ UAbilitySystemComponent* ABaseCharacter::GetAbilitySystemComponent() const
 	return GetPSAbilitySystemComponent();
 }
 
+USkeletalMeshComponent* ABaseCharacter::GetMeshToAttachWeapon() const
+{
+	return GetMesh();
+}
+
 void ABaseCharacter::PossessedBy(AController* NewController)
 {
 	Super::PossessedBy(NewController);
@@ -29,5 +35,6 @@ void ABaseCharacter::PossessedBy(AController* NewController)
 	{
 		AbilitySystemComponent->InitAbilityActorInfo(this, this);
 	}
+	ensureMsgf(!CharacterOnStartUpData.IsNull(), TEXT("Forgot to assign CharacterOnStartUpData %s"), *GetName());
 }
 
