@@ -9,10 +9,12 @@
 #include "EnhancedInputSubsystems.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "PSGameplayTags.h"
+#include "AbilitySystem/PSAbilitySystemComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "DataAssets/StartUpData/DataAsset_OnStartUpDataBase.h"
 #include "Components/Combat/HeroCombatComponent.h"
+#include "DebugHelper.h"
 
 AHeroCharacter::AHeroCharacter()
 {
@@ -83,26 +85,34 @@ void AHeroCharacter::SetupPlayerInputComponent(class UInputComponent* PlayerInpu
 	
 	Subsystem->AddMappingContext(InputConfig->InputMappingContext, 0);
 
-	UShooterInputComponent* ALInputComponent = CastChecked<UShooterInputComponent>(PlayerInputComponent);
-	ALInputComponent->BindInputAction(InputConfig, PSGameplayTags::InputTag_Move, ETriggerEvent::Triggered,
+	UShooterInputComponent* ShooterInputComponent = CastChecked<UShooterInputComponent>(PlayerInputComponent);
+	ShooterInputComponent->BindInputAction(InputConfig, PSGameplayTags::InputTag_Move, ETriggerEvent::Triggered,
 		this, &ThisClass::Input_Move);
-	ALInputComponent->BindInputAction(InputConfig, PSGameplayTags::InputTag_Look, ETriggerEvent::Triggered,
+	ShooterInputComponent->BindInputAction(InputConfig, PSGameplayTags::InputTag_Look, ETriggerEvent::Triggered,
 		this, &ThisClass::Input_Look);
-	ALInputComponent->BindInputAction(InputConfig, PSGameplayTags::InputTag_Run, ETriggerEvent::Triggered,
+	ShooterInputComponent->BindInputAction(InputConfig, PSGameplayTags::InputTag_Run, ETriggerEvent::Triggered,
 		this, &ThisClass::Input_RunTriggered);
-	ALInputComponent->BindInputAction(InputConfig, PSGameplayTags::InputTag_Run, ETriggerEvent::Completed,
+	ShooterInputComponent->BindInputAction(InputConfig, PSGameplayTags::InputTag_Run, ETriggerEvent::Completed,
 		this, &ThisClass::Input_RunCompleted);
-	ALInputComponent->BindInputAction(InputConfig, PSGameplayTags::InputTag_Jump, ETriggerEvent::Triggered,
+	ShooterInputComponent->BindInputAction(InputConfig, PSGameplayTags::InputTag_Jump, ETriggerEvent::Triggered,
 		this, &ThisClass::Input_JumpTriggered);
-	ALInputComponent->BindInputAction(InputConfig, PSGameplayTags::InputTag_Jump, ETriggerEvent::Completed,
+	ShooterInputComponent->BindInputAction(InputConfig, PSGameplayTags::InputTag_Jump, ETriggerEvent::Completed,
 		this, &ThisClass::Input_JumpCompleted);
-	ALInputComponent->BindInputAction(InputConfig, PSGameplayTags::InputTag_Aim, ETriggerEvent::Triggered,
+	ShooterInputComponent->BindInputAction(InputConfig, PSGameplayTags::InputTag_Aim, ETriggerEvent::Triggered,
 		this, &ThisClass::Input_AimTriggered);
-	ALInputComponent->BindInputAction(InputConfig, PSGameplayTags::InputTag_Aim, ETriggerEvent::Completed,
+	ShooterInputComponent->BindInputAction(InputConfig, PSGameplayTags::InputTag_Aim, ETriggerEvent::Completed,
 		this, &ThisClass::Input_AimCompleted);
+
+	ShooterInputComponent->BindAbilityInputAction(InputConfig, this,
+		&ThisClass::Input_AbilityPressed, &ThisClass::Input_AbilityReleased);
 }
 
 USkeletalMeshComponent* AHeroCharacter::GetMeshToAttachWeapon() const
+{
+	return GetArmsMesh();
+}
+
+USkeletalMeshComponent* AHeroCharacter::GetAbilityMesh() const
 {
 	return GetArmsMesh();
 }
@@ -212,4 +222,14 @@ void AHeroCharacter::Input_AimTriggered(const FInputActionValue& InputActionValu
 void AHeroCharacter::Input_AimCompleted(const FInputActionValue& InputActionValue)
 {
 	bIsAiming = false;
+}
+
+void AHeroCharacter::Input_AbilityPressed(FGameplayTag InInputTag)
+{
+	AbilitySystemComponent->OnAbilityInputPressed(InInputTag);
+}
+
+void AHeroCharacter::Input_AbilityReleased(FGameplayTag InInputTag)
+{
+	AbilitySystemComponent->OnAbilityInputReleased(InInputTag);
 }

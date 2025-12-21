@@ -27,6 +27,11 @@ USkeletalMeshComponent* ABaseCharacter::GetMeshToAttachWeapon() const
 	return GetMesh();
 }
 
+USkeletalMeshComponent* ABaseCharacter::GetAbilityMesh() const
+{
+	return GetMeshToAttachWeapon();
+}
+
 void ABaseCharacter::PossessedBy(AController* NewController)
 {
 	Super::PossessedBy(NewController);

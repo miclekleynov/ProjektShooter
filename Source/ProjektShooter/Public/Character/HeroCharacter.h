@@ -31,18 +31,22 @@ public:
 	FORCEINLINE bool GetIsRunning() const {return bIsRunning;}
 	FORCEINLINE bool GetIsAiming() const {return bIsAiming;}
 
-	USkeletalMeshComponent* GetArmsMesh() const {return ArmsMesh.Get();}
+	FORCEINLINE USkeletalMeshComponent* GetArmsMesh() const {return ArmsMesh.Get();}
+	FORCEINLINE UHeroCombatComponent* GetHeroCombatComponent() const {return HeroCombatComponent.Get();}
 
 	//~ Begin APawn Interface.
 	virtual void PossessedBy(AController* NewController) override;
 	//~ End APawn Interface.
-	
-protected:
-	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
 	//~ Begin ABaseCharacter Interface.
 	virtual USkeletalMeshComponent* GetMeshToAttachWeapon() const override;
+
+	UFUNCTION(BlueprintCallable)
+	virtual USkeletalMeshComponent* GetAbilityMesh() const override;
 	//~ End ABaseCharacter Interface.
+	
+protected:
+	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 	
 private:
 
@@ -86,6 +90,9 @@ private:
 	void Input_JumpCompleted(const FInputActionValue& InputActionValue);
 	void Input_AimTriggered(const FInputActionValue& InputActionValue);
 	void Input_AimCompleted(const FInputActionValue& InputActionValue);
+
+	void Input_AbilityPressed(FGameplayTag InInputTag);
+	void Input_AbilityReleased(FGameplayTag InInputTag);
 	
 #pragma endregion Inputs
 	

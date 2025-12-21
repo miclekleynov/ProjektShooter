@@ -28,6 +28,7 @@ public:
 	FORCEINLINE UPSAttributeSet* GetAttributeSet() const { return AttributeSet; }
 	FORCEINLINE UPSAbilitySystemComponent* GetPSAbilitySystemComponent() const { return AbilitySystemComponent; }
 	virtual USkeletalMeshComponent* GetMeshToAttachWeapon() const;
+	virtual USkeletalMeshComponent* GetAbilityMesh() const;
 
 protected:
 	//~ Begin APawn Interface.
