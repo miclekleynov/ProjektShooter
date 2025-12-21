@@ -5,6 +5,8 @@
 
 #include "DebugHelper.h"
 #include "Character/BaseCharacter.h"
+#include "Character/HeroCharacter.h"
+#include "Components/Combat/CombatComponentBase.h"
 #include "Items/Weapons/WeaponBase.h"
 
 void USpawnWeaponAbilityBase::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
@@ -37,6 +39,18 @@ void USpawnWeaponAbilityBase::ActivateAbility(const FGameplayAbilitySpecHandle H
 		SocketName
 		);
 	}
+
+	UCombatComponentBase* CombatComponent = GetPawnCombatComponentFromActorInfo();
+	CombatComponent->RegisterSpawnedWeapon(Weapon->GetWeaponTag(), Weapon, bRegisterAsEquipped);
+
+	if (AHeroCharacter* HeroCharacter = Cast<AHeroCharacter>(CurrentActor))
+	{
+		if (USkeletalMeshComponent* WeaponMesh = Weapon->GetWeaponMesh())
+		{
+			WeaponMesh->CastShadow = false;
+		}
+	}
+	
 	EndAbility(Handle, ActorInfo, ActivationInfo, true, false);
 	
 }

@@ -7,6 +7,7 @@
 #include "GameplayAbilityBase.generated.h"
 
 class UPSAbilitySystemComponent;
+class UCombatComponentBase;
 
 UENUM(BlueprintType)
 enum class EActivationAbilityPolicy : uint8
@@ -31,7 +32,10 @@ protected:
 		const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility, bool bWasCancelled) override;
 	//~ End UGameplayAbility Interface.
 
-	UFUNCTION(BlueprintPure, Category = "Ability")
+	UFUNCTION(BlueprintPure, Category = "Ability|Getters")
 	UPSAbilitySystemComponent* GetPSAbilitySystemComponentFromActorInfo() const;
+
+	UFUNCTION(BlueprintPure, Category = "Ability|Getters")
+	UCombatComponentBase* GetPawnCombatComponentFromActorInfo() const;
 	
 };

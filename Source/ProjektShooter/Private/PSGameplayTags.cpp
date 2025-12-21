@@ -12,4 +12,7 @@ namespace PSGameplayTags
 	PROJEKTSHOOTER_API UE_DEFINE_GAMEPLAY_TAG(InputTag_Jump, "InputTag.Jump")
 	PROJEKTSHOOTER_API UE_DEFINE_GAMEPLAY_TAG(InputTag_Aim, "InputTag.Aim")
 
+	/** Weapons **/
+	PROJEKTSHOOTER_API UE_DEFINE_GAMEPLAY_TAG(Player_Weapon_AssaultRifle, "Player.Weapon.AssaultRifle")
+	
 }

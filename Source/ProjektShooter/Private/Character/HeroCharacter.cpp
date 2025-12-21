@@ -12,6 +12,7 @@
 #include "Components/SceneComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "DataAssets/StartUpData/DataAsset_OnStartUpDataBase.h"
+#include "Components/Combat/HeroCombatComponent.h"
 
 AHeroCharacter::AHeroCharacter()
 {
@@ -45,11 +46,7 @@ AHeroCharacter::AHeroCharacter()
 	ArmsMesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones; // ЧТО ЭТО?
 	ArmsMesh->AddLocalRotation(FRotator(0, -90.0f, 0));
 
-	// Weapon = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Weapon"));
-	// Weapon->SetupAttachment(ArmsMesh);
-	// Weapon->SetOnlyOwnerSee(true);
-	// Weapon->bCastDynamicShadow = false;
-	// Weapon->CastShadow = false;
+	HeroCombatComponent = CreateDefaultSubobject<UHeroCombatComponent>(TEXT("HeroCombatComponent"));
 	
 }
 

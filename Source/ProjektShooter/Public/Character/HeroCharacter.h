@@ -8,6 +8,7 @@
 #include "DataAssets/Input/DataAsset_InputConfig.h"
 #include "HeroCharacter.generated.h"
 
+class UHeroCombatComponent;
 class AHeroWeapon;
 class UCameraComponent;
 class USkeletalMeshComponent;
@@ -58,6 +59,9 @@ private:
 	
 	UPROPERTY(EditDefaultsOnly, Category="Components", meta=(AllowPrivateAccess="true"))
 	TObjectPtr<USkeletalMeshComponent> ArmsMesh;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Components", meta=(AllowPrivateAccess="true"))
+	TObjectPtr<UHeroCombatComponent> HeroCombatComponent;
 	
 #pragma endregion Components
 

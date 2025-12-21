@@ -5,6 +5,7 @@
 
 #include "AbilitySystemComponent.h"
 #include "AbilitySystem/PSAbilitySystemComponent.h"
+#include "Components/Combat/CombatComponentBase.h"
 
 void UGameplayAbilityBase::OnGiveAbility(const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilitySpec& Spec)
 {
@@ -37,4 +38,9 @@ void UGameplayAbilityBase::EndAbility(const FGameplayAbilitySpecHandle Handle,
 UPSAbilitySystemComponent* UGameplayAbilityBase::GetPSAbilitySystemComponentFromActorInfo() const
 {
 	return Cast<UPSAbilitySystemComponent>(CurrentActorInfo->AbilitySystemComponent);
+}
+
+UCombatComponentBase* UGameplayAbilityBase::GetPawnCombatComponentFromActorInfo() const
+{
+	return GetAvatarActorFromActorInfo()->FindComponentByClass<UCombatComponentBase>();
 }
